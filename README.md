@@ -1,0 +1,74 @@
+# Job Tracker
+
+Application web pour suivre sa recherche d'emploi : candidatures, entreprises, relances et notes d'entretien, le tout dans une vue kanban.
+
+> 🚧 Projet en cours de développement — voir la [roadmap](docs/roadmap.md).
+
+## Fonctionnalités
+
+**MVP**
+- Créer un compte et se connecter
+- Ajouter, modifier et supprimer des candidatures (poste, entreprise, lien de l'annonce, salaire, dates)
+- Vue kanban par statut : *À postuler → Envoyée → Entretien → Offre / Refus*, avec glisser-déposer
+- Notes rattachées à chaque candidature (préparation, compte-rendu d'entretien…)
+- Date de relance par candidature
+
+**Plus tard**
+- Rappels par e-mail quand une relance est due
+- Statistiques (taux de réponse, délais moyens)
+- Analyse d'annonce par IA : extraction automatique du poste, des technos et du salaire
+
+## Stack technique
+
+| Couche | Technologies |
+|---|---|
+| Frontend | React, Vite, TypeScript, Tailwind CSS |
+| Backend | Node.js, Fastify, TypeScript, Zod |
+| Base de données | PostgreSQL, Drizzle ORM |
+| Tests | Vitest, Playwright |
+| Infra | Docker, GitHub Actions |
+
+Les choix sont expliqués dans [docs/architecture.md](docs/architecture.md).
+
+## Démarrage rapide
+
+### Prérequis
+- Node.js (version LTS)
+- Docker et Docker Compose
+
+### Installation
+
+```bash
+git clone <url-du-repo>
+cd job-tracker
+
+# Base de données
+docker compose up -d
+
+# API
+cd api
+cp .env.example .env
+npm install
+npx drizzle-kit migrate
+npm run dev
+```
+
+Le frontend sera documenté ici une fois créé.
+
+## Structure du dépôt
+
+```
+job-tracker/
+├── api/                 # API REST (Fastify)
+├── web/                 # Frontend (React)
+├── docs/                # Documentation du projet
+└── docker-compose.yml   # PostgreSQL en local
+```
+
+## Documentation
+
+- [Architecture et choix techniques](docs/architecture.md)
+- [Modèle de données](docs/data-model.md)
+- [Spécification de l'API](docs/api.md)
+- [Conventions de développement](docs/conventions.md)
+- [Roadmap](docs/roadmap.md)

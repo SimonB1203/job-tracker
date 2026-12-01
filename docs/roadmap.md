@@ -1,0 +1,40 @@
+# Roadmap
+
+## Phase 0 — Fondations
+- [ ] Documentation initiale (README, architecture, modèle de données, API, conventions)
+- [x] Décider du comportement à la suppression d'une entreprise (cascade)
+- [ ] Dépôt Git, `.gitignore`, `.env.example`
+- [ ] PostgreSQL via Docker Compose
+- [ ] Projet API (TypeScript, Fastify, Drizzle), ESLint + Prettier
+- [ ] Schéma de base de données et première migration
+
+## Phase 1 — API
+- [ ] Serveur Fastify, gestion des erreurs au format commun
+- [ ] CRUD des entreprises
+- [ ] CRUD des candidatures + route `move` pour le kanban
+- [ ] CRUD des notes
+- [ ] Tests d'intégration des routes
+
+## Phase 2 — Authentification
+- [ ] Inscription, connexion, déconnexion
+- [ ] Sessions par cookie
+- [ ] Toutes les routes filtrées par utilisateur connecté
+- [ ] Tests : un utilisateur ne peut pas accéder aux données d'un autre
+
+## Phase 3 — Frontend
+- [ ] Projet React + Vite + Tailwind
+- [ ] Pages connexion / inscription
+- [ ] Liste et formulaire de candidature
+- [ ] Vue kanban avec glisser-déposer
+- [ ] Page de détail avec les notes
+
+## Phase 4 — Mise en ligne
+- [ ] CI GitHub Actions (lint, tests)
+- [ ] Déploiement de l'API et du front
+- [ ] Tests de bout en bout (Playwright)
+- [ ] README avec lien vers la démo et captures d'écran
+
+## Phase 5 — Fonctions avancées
+- [ ] Rappels de relance par e-mail
+- [ ] Statistiques (taux de réponse, délais)
+- [ ] Analyse d'annonce par IA (extraction du poste, des technos, du salaire)
