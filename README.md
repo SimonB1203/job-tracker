@@ -32,11 +32,23 @@ Les choix sont expliqués dans [docs/architecture.md](docs/architecture.md).
 
 ## Démarrage rapide
 
-### Prérequis
+### Option 1 : GitHub Codespaces (rien à installer)
+
+Sur la page du dépôt : *Code* → *Codespaces* → *Create codespace*. Node et PostgreSQL sont installés automatiquement (configuration dans `.devcontainer/`). Une fois le Codespace prêt :
+
+```bash
+cd api
+npx drizzle-kit migrate
+npm run dev
+```
+
+### Option 2 : en local
+
+#### Prérequis
 - Node.js (version LTS)
 - Docker et Docker Compose
 
-### Installation
+#### Installation
 
 ```bash
 git clone <url-du-repo>
