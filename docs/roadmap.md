@@ -9,10 +9,10 @@
 - [ ] Schéma de base de données et première migration
 
 ## Phase 1 — API
-- [ ] Serveur Fastify, gestion des erreurs au format commun
-- [ ] CRUD des entreprises
-- [ ] CRUD des candidatures + route `move` pour le kanban
-- [ ] CRUD des notes
+- [x] Serveur Fastify, gestion des erreurs au format commun
+- [x] CRUD des entreprises
+- [x] CRUD des candidatures + route `move` pour le kanban
+- [x] CRUD des notes
 - [ ] Tests d'intégration des routes
 
 ## Phase 2 — Authentification
