@@ -7,8 +7,9 @@ import { notesRoutes } from './routes/notes.js';
 
 // On construit l'application dans une fonction séparée de server.ts :
 // les tests pourront créer une app et l'appeler sans ouvrir de port réseau.
-export async function buildApp() {
-  const app = Fastify({ logger: true });
+export async function buildApp(options: { logger?: boolean } = {}) {
+  // Les tests désactivent les logs pour garder une sortie lisible
+  const app = Fastify({ logger: options.logger ?? true });
 
   // Toutes les erreurs passent ici et ressortent au format de docs/api.md
   app.setErrorHandler((error, request, reply) => {
