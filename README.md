@@ -67,6 +67,15 @@ npm run dev
 
 Le frontend sera documenté ici une fois créé.
 
+## Tests
+
+```bash
+cd api
+npm test
+```
+
+Les tests d'intégration tournent contre une base dédiée (`tracker_test`), créée et migrée automatiquement sur le même serveur PostgreSQL que la base de dev. Elle est vidée avant chaque test. Pour utiliser un autre serveur, définir `TEST_DATABASE_URL`.
+
 ## Structure du dépôt
 
 ```

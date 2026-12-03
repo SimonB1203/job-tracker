@@ -13,7 +13,7 @@
 - [x] CRUD des entreprises
 - [x] CRUD des candidatures + route `move` pour le kanban
 - [x] CRUD des notes
-- [ ] Tests d'intégration des routes
+- [x] Tests d'intégration des routes
 
 ## Phase 2 — Authentification
 - [ ] Inscription, connexion, déconnexion
