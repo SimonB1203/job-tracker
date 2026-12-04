@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApplicationFields } from '../components/ApplicationFields';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { FollowUpBadge } from '../components/FollowUpBadge';
 import { Button, FormError, Spinner, TextAreaField } from '../components/ui';
 import { ApiError } from '../lib/api';
 import {
@@ -39,6 +40,9 @@ export function ApplicationPage() {
           {application.company.name}
           {application.company.location && ` · ${application.company.location}`}
         </p>
+        <div className="mt-2">
+          <FollowUpBadge application={application} />
+        </div>
         {application.jobUrl && (
           <a
             href={application.jobUrl}

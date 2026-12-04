@@ -18,16 +18,23 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Link } from 'react-router';
+import { FollowUpBadge } from './FollowUpBadge';
 import { useMoveApplication } from '../lib/applications';
+import { formatDate } from '../lib/dates';
 import { STATUSES } from '../lib/types';
 import type { ApplicationListItem, ApplicationStatus } from '../lib/types';
 
-const formatDate = (isoDate: string) =>
-  new Date(`${isoDate}T00:00:00`).toLocaleDateString('fr-CH');
-
 const columnId = (status: ApplicationStatus) => `column:${status}`;
 
-export function KanbanBoard({ applications }: { applications: ApplicationListItem[] }) {
+export function KanbanBoard({
+  applications,
+  dragDisabled = false,
+}: {
+  applications: ApplicationListItem[];
+  // Pendant une recherche, seule une partie des cartes est affichée : on désactive
+  // le glisser-déposer pour ne pas calculer les positions sur une liste incomplète.
+  dragDisabled?: boolean;
+}) {
   const move = useMoveApplication();
   const [activeId, setActiveId] = useState<number | null>(null);
 
@@ -101,7 +108,12 @@ export function KanbanBoard({ applications }: { applications: ApplicationListIte
     >
       <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
         {STATUSES.map((status) => (
-          <Column key={status.value} status={status} cards={cardsOf(status.value)} />
+          <Column
+            key={status.value}
+            status={status}
+            cards={cardsOf(status.value)}
+            dragDisabled={dragDisabled}
+          />
         ))}
       </div>
 
@@ -116,11 +128,13 @@ export function KanbanBoard({ applications }: { applications: ApplicationListIte
 function Column({
   status,
   cards,
+  dragDisabled,
 }: {
   status: (typeof STATUSES)[number];
   cards: ApplicationListItem[];
+  dragDisabled: boolean;
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id: columnId(status.value) });
+  const { setNodeRef, isOver } = useDroppable({ id: columnId(status.value), disabled: dragDisabled });
 
   return (
     <section
@@ -136,11 +150,11 @@ function Column({
       <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         <ul className="min-h-16 flex-1 space-y-2">
           {cards.map((application) => (
-            <SortableCard key={application.id} application={application} />
+            <SortableCard key={application.id} application={application} disabled={dragDisabled} />
           ))}
           {cards.length === 0 && (
             <li className="rounded-lg border border-dashed border-slate-300 p-3 text-center text-xs text-slate-400">
-              Déposer une carte ici
+              {dragDisabled ? 'Aucun résultat' : 'Déposer une carte ici'}
             </li>
           )}
         </ul>
@@ -149,9 +163,16 @@ function Column({
   );
 }
 
-function SortableCard({ application }: { application: ApplicationListItem }) {
+function SortableCard({
+  application,
+  disabled,
+}: {
+  application: ApplicationListItem;
+  disabled: boolean;
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: application.id,
+    disabled,
   });
 
   return (
@@ -162,21 +183,25 @@ function SortableCard({ application }: { application: ApplicationListItem }) {
       {...attributes}
       {...listeners}
     >
-      <CardContent application={application} />
+      <CardContent application={application} draggable={!disabled} />
     </li>
   );
 }
 
 function CardContent({
   application,
+  draggable = true,
   className = '',
 }: {
   application: ApplicationListItem;
+  draggable?: boolean;
   className?: string;
 }) {
   return (
     <div
-      className={`cursor-grab rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200 active:cursor-grabbing ${className}`}
+      className={`rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200 ${
+        draggable ? 'cursor-grab active:cursor-grabbing' : ''
+      } ${className}`}
     >
       <Link
         to={`/applications/${application.id}`}
@@ -187,9 +212,11 @@ function CardContent({
       </Link>
       <p className="text-sm text-slate-600">{application.company.name}</p>
       {(application.appliedAt || application.followUpAt) && (
-        <div className="mt-2 space-y-0.5 text-xs text-slate-400">
-          {application.appliedAt && <p>Envoyée le {formatDate(application.appliedAt)}</p>}
-          {application.followUpAt && <p>Relance le {formatDate(application.followUpAt)}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {application.appliedAt && (
+            <span className="text-xs text-slate-400">Envoyée le {formatDate(application.appliedAt)}</span>
+          )}
+          <FollowUpBadge application={application} />
         </div>
       )}
     </div>

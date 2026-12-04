@@ -32,9 +32,9 @@
 - [x] Page Entreprises (liste, ajout, modification, suppression avec nombre de candidatures)
 - [x] Modification des notes
 - [x] Navigation, page 404, fenêtre de confirmation au style de l'app
-- [ ] Relances mises en évidence (aujourd'hui / en retard)
-- [ ] Recherche sur le tableau
-- [ ] État vide pour un nouveau compte
+- [x] Relances mises en évidence (aujourd'hui / en retard)
+- [x] Recherche sur le tableau
+- [x] État vide pour un nouveau compte
 - [ ] Notifications (toasts) et squelettes de chargement
 - [ ] Kanban utilisable sur mobile
 - [ ] Titre de l'onglet par page
