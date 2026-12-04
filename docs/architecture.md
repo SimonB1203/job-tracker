@@ -52,4 +52,4 @@ Principe : une route valide l'entrée (Zod), vérifie que l'utilisateur a le dro
 |---|---|---|
 | Local | PostgreSQL via Docker Compose | `npm run dev` avec rechargement automatique |
 | Tests | Base de test dédiée | Réinitialisée avant les tests d'intégration |
-| Production | À définir (Railway, Fly.io…) | Déployé via GitHub Actions |
+| Production | À définir | Pas encore déployé |
