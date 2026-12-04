@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
+import { COMPANIES_KEY } from './companies';
 import type {
   Application,
   ApplicationDetail,
@@ -12,7 +13,6 @@ import type {
 // Clés du cache de TanStack Query
 export const APPLICATIONS_KEY = ['applications'];
 export const applicationKey = (id: number) => ['application', id];
-export const COMPANIES_KEY = ['companies'];
 
 // ─── Lecture ─────────────────────────────────────────────────────────────────
 
@@ -27,13 +27,6 @@ export function useApplication(id: number) {
   return useQuery({
     queryKey: applicationKey(id),
     queryFn: () => api<ApplicationDetail>(`/applications/${id}`),
-  });
-}
-
-export function useCompanies() {
-  return useQuery({
-    queryKey: COMPANIES_KEY,
-    queryFn: () => api<Company[]>('/companies'),
   });
 }
 
@@ -171,6 +164,16 @@ export function useAddNote(applicationId: number) {
   return useMutation({
     mutationFn: (content: string) =>
       api<Note>(`/applications/${applicationId}/notes`, { method: 'POST', body: { content } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: applicationKey(applicationId) }),
+  });
+}
+
+export function useUpdateNote(applicationId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { noteId: number; content: string }) =>
+      api<Note>(`/notes/${input.noteId}`, { method: 'PATCH', body: { content: input.content } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: applicationKey(applicationId) }),
   });
 }

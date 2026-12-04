@@ -109,6 +109,21 @@ describe('PATCH /api/companies/:id', () => {
     expect(res.json()).toMatchObject({ name: 'Swisscom', location: 'Zurich' });
   });
 
+  it('peut vider le site web et le lieu avec null', async () => {
+    const { id } = (
+      await createCompany({ name: 'Swisscom', website: 'https://swisscom.ch', location: 'Berne' })
+    ).json();
+
+    const res = await request({
+      method: 'PATCH',
+      url: `/api/companies/${id}`,
+      payload: { website: null, location: null },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ website: null, location: null });
+  });
+
   it('refuse une modification vide', async () => {
     const { id } = (await createCompany({ name: 'Swisscom' })).json();
 

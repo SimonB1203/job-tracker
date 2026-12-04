@@ -28,6 +28,17 @@
 - [x] Vue kanban avec glisser-déposer
 - [x] Page de détail avec les notes
 
+## Phase 3 bis — Finitions du frontend
+- [x] Page Entreprises (liste, ajout, modification, suppression avec nombre de candidatures)
+- [x] Modification des notes
+- [x] Navigation, page 404, fenêtre de confirmation au style de l'app
+- [ ] Relances mises en évidence (aujourd'hui / en retard)
+- [ ] Recherche sur le tableau
+- [ ] État vide pour un nouveau compte
+- [ ] Notifications (toasts) et squelettes de chargement
+- [ ] Kanban utilisable sur mobile
+- [ ] Titre de l'onglet par page
+
 ## Phase 4 — Mise en ligne
 - [ ] CI GitHub Actions (lint, tests)
 - [ ] Déploiement de l'API et du front

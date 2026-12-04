@@ -1,31 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApplicationFields } from './ApplicationFields';
+import { Modal } from './Modal';
 import { Button, FormError, TextField } from './ui';
 import { ApiError } from '../lib/api';
-import { emptyApplicationForm, useCompanies, useCreateApplication } from '../lib/applications';
+import { emptyApplicationForm, useCreateApplication } from '../lib/applications';
+import { useCompanies } from '../lib/companies';
 
-// Fenêtre modale d'ajout, basée sur l'élément <dialog> natif du navigateur :
-// fermeture avec Échap, focus piégé dans la fenêtre, fond assombri.
 export function NewApplicationDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      className="m-auto w-full max-w-lg rounded-2xl bg-white p-0 shadow-xl backdrop:bg-slate-900/40"
-    >
-      {/* Le formulaire n'existe que quand la fenêtre est ouverte : il repart vide à chaque fois */}
-      {open && <NewApplicationForm onDone={onClose} />}
-    </dialog>
+    <Modal open={open} onClose={onClose}>
+      <NewApplicationForm onDone={onClose} />
+    </Modal>
   );
 }
 
