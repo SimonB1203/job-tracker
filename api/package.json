@@ -7,7 +7,8 @@
     "test": "vitest run",
     "dev": "tsx watch src/server.ts",
     "db:seed": "tsx src/db/seed.ts",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",

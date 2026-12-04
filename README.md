@@ -1,5 +1,7 @@
 # Job Tracker
 
+[![CI](https://github.com/SimonB1203/job-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/SimonB1203/job-tracker/actions/workflows/ci.yml)
+
 Application web pour suivre sa recherche d'emploi : candidatures, entreprises, relances et notes d'entretien, le tout dans une vue kanban.
 
 > 🚧 Projet en cours de développement — voir la [roadmap](docs/roadmap.md).

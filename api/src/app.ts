@@ -1,4 +1,5 @@
 import Fastify from 'fastify';
+import type { FastifyError } from 'fastify';
 import cookie from '@fastify/cookie';
 import { ZodError } from 'zod';
 import { SESSION_COOKIE, sessionCookieOptions, validateSession } from './lib/auth.js';
@@ -7,6 +8,12 @@ import { applicationsRoutes } from './routes/applications.js';
 import { authRoutes } from './routes/auth.js';
 import { companiesRoutes } from './routes/companies.js';
 import { notesRoutes } from './routes/notes.js';
+
+// Fastify 5 type l'erreur reçue par setErrorHandler en `unknown` (on peut lancer n'importe quoi
+// en JavaScript) : on vérifie que c'est bien une erreur de Fastify avant de lire statusCode.
+function isFastifyError(error: unknown): error is FastifyError {
+  return error instanceof Error && 'statusCode' in error;
+}
 
 // On construit l'application dans une fonction séparée de server.ts :
 // les tests pourront créer une app et l'appeler sans ouvrir de port réseau.
@@ -36,7 +43,7 @@ export async function buildApp(options: { logger?: boolean } = {}) {
     }
 
     // Erreurs de Fastify lui-même (JSON mal formé, etc.)
-    if (error.statusCode && error.statusCode < 500) {
+    if (isFastifyError(error) && error.statusCode && error.statusCode < 500) {
       return reply.status(error.statusCode).send({
         error: { code: error.code ?? 'BAD_REQUEST', message: error.message },
       });
