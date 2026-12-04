@@ -9,10 +9,11 @@ export const listCompaniesQuery = z.object({
   search: z.string().trim().optional(),
 });
 
+// Les champs facultatifs acceptent aussi null, pour pouvoir les vider avec PATCH
 export const createCompanyBody = z.object({
   name: z.string().trim().min(1).max(200),
-  website: z.string().url().optional(),
-  location: z.string().trim().max(200).optional(),
+  website: z.string().url().nullable().optional(),
+  location: z.string().trim().max(200).nullable().optional(),
 });
 
 // Pour PATCH : les mêmes champs, mais tous facultatifs

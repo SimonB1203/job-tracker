@@ -49,7 +49,7 @@ Base : `/api`. Toutes les réponses sont en JSON. Sauf mention contraire, les ro
 | GET | `/companies` | Liste des entreprises (`?search=` pour filtrer par nom) |
 | POST | `/companies` | Créer `{ name, website?, location? }` |
 | GET | `/companies/:id` | Détail |
-| PATCH | `/companies/:id` | Modifier (champs partiels) |
+| PATCH | `/companies/:id` | Modifier (champs partiels). `website` et `location` acceptent `null` pour être vidés |
 | DELETE | `/companies/:id` | Supprimer, avec ses candidatures et leurs notes |
 
 ## Candidatures

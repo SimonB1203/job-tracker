@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApplicationFields } from '../components/ApplicationFields';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Button, FormError, Spinner, TextAreaField } from '../components/ui';
 import { ApiError } from '../lib/api';
 import {
@@ -11,8 +12,9 @@ import {
   useDeleteApplication,
   useDeleteNote,
   useUpdateApplication,
+  useUpdateNote,
 } from '../lib/applications';
-import type { ApplicationDetail } from '../lib/types';
+import type { ApplicationDetail, Note } from '../lib/types';
 
 export function ApplicationPage() {
   const id = Number(useParams().id);
@@ -69,6 +71,7 @@ function EditApplicationForm({ application }: { application: ApplicationDetail }
   const update = useUpdateApplication(application.id);
   const remove = useDeleteApplication();
   const [values, setValues] = useState(() => toFormValues(application));
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -76,7 +79,6 @@ function EditApplicationForm({ application }: { application: ApplicationDetail }
   }
 
   function handleDelete() {
-    if (!window.confirm('Supprimer cette candidature et ses notes ?')) return;
     remove.mutate(application.id, { onSuccess: () => navigate('/') });
   }
 
@@ -92,7 +94,7 @@ function EditApplicationForm({ application }: { application: ApplicationDetail }
       <ApplicationFields values={values} onChange={setValues} error={error} />
 
       <div className="flex items-center justify-between pt-2">
-        <Button type="button" variant="danger" onClick={handleDelete} disabled={remove.isPending}>
+        <Button type="button" variant="danger" onClick={() => setConfirmOpen(true)}>
           Supprimer
         </Button>
         <div className="flex items-center gap-3">
@@ -102,6 +104,15 @@ function EditApplicationForm({ application }: { application: ApplicationDetail }
           </Button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Supprimer cette candidature ?"
+        message={`« ${application.position} » chez ${application.company.name} et ses notes seront supprimées. Cette action est définitive.`}
+        pending={remove.isPending}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={handleDelete}
+      />
     </form>
   );
 }
@@ -111,7 +122,6 @@ const formatDateTime = (iso: string) =>
 
 function NotesSection({ application }: { application: ApplicationDetail }) {
   const addNote = useAddNote(application.id);
-  const deleteNote = useDeleteNote(application.id);
   const [content, setContent] = useState('');
 
   function handleSubmit(event: FormEvent) {
@@ -144,23 +154,78 @@ function NotesSection({ application }: { application: ApplicationDetail }) {
       ) : (
         <ul className="divide-y divide-slate-100">
           {application.notes.map((note) => (
-            <li key={note.id} className="flex gap-4 py-3">
-              <div className="flex-1">
-                <p className="text-xs text-slate-400">{formatDateTime(note.createdAt)}</p>
-                <p className="text-sm whitespace-pre-wrap">{note.content}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => deleteNote.mutate(note.id)}
-                className="self-start text-xs text-slate-400 hover:text-rose-600"
-                aria-label="Supprimer la note"
-              >
-                Supprimer
-              </button>
-            </li>
+            <NoteItem key={note.id} note={note} applicationId={application.id} />
           ))}
         </ul>
       )}
     </section>
+  );
+}
+
+function NoteItem({ note, applicationId }: { note: Note; applicationId: number }) {
+  const updateNote = useUpdateNote(applicationId);
+  const deleteNote = useDeleteNote(applicationId);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(note.content);
+
+  function handleSave(event: FormEvent) {
+    event.preventDefault();
+    updateNote.mutate({ noteId: note.id, content: draft }, { onSuccess: () => setEditing(false) });
+  }
+
+  function handleCancel() {
+    setDraft(note.content);
+    setEditing(false);
+  }
+
+  if (editing) {
+    return (
+      <li className="py-3">
+        <form onSubmit={handleSave} className="space-y-2">
+          <TextAreaField
+            label="Modifier la note"
+            required
+            autoFocus
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <FormError message={updateNote.error?.message} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={handleCancel}>
+              Annuler
+            </Button>
+            <Button type="submit" disabled={updateNote.isPending || draft.trim() === ''}>
+              Enregistrer
+            </Button>
+          </div>
+        </form>
+      </li>
+    );
+  }
+
+  return (
+    <li className="flex gap-4 py-3">
+      <div className="flex-1">
+        <p className="text-xs text-slate-400">{formatDateTime(note.createdAt)}</p>
+        <p className="text-sm whitespace-pre-wrap">{note.content}</p>
+      </div>
+      <div className="flex gap-3 self-start text-xs">
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="text-slate-400 hover:text-slate-900"
+        >
+          Modifier
+        </button>
+        <button
+          type="button"
+          onClick={() => deleteNote.mutate(note.id)}
+          disabled={deleteNote.isPending}
+          className="text-slate-400 hover:text-rose-600"
+        >
+          Supprimer
+        </button>
+      </div>
+    </li>
   );
 }
