@@ -24,9 +24,9 @@
 ## Phase 3 — Frontend
 - [x] Projet React + Vite + Tailwind
 - [x] Pages connexion / inscription
-- [ ] Liste et formulaire de candidature
-- [ ] Vue kanban avec glisser-déposer
-- [ ] Page de détail avec les notes
+- [x] Liste et formulaire de candidature
+- [x] Vue kanban avec glisser-déposer
+- [x] Page de détail avec les notes
 
 ## Phase 4 — Mise en ligne
 - [ ] CI GitHub Actions (lint, tests)

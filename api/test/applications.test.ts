@@ -171,6 +171,23 @@ describe('PATCH /api/applications/:id', () => {
     expect(res.json().followUpAt).toBeNull();
   });
 
+  it('place la carte en bas de sa nouvelle colonne quand le statut change', async () => {
+    await createApplication({ position: 'A', status: 'applied' }); // position 0
+    await createApplication({ position: 'B', status: 'applied' }); // position 1
+    const c = await createApplication({ position: 'C' }); // wishlist
+
+    const res = await request({
+      method: 'PATCH',
+      url: `/api/applications/${c.id}`,
+      payload: { status: 'applied' },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().sortOrder).toBe(2);
+    const column = await listColumn('applied');
+    expect(column.at(-1)?.id).toBe(c.id);
+  });
+
   it("refuse de rattacher la candidature à l'entreprise d'un autre utilisateur", async () => {
     const other = await createOtherUserData();
     const application = await createApplication({ position: 'Dev' });

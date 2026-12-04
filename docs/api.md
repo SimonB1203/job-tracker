@@ -59,7 +59,7 @@ Base : `/api`. Toutes les réponses sont en JSON. Sauf mention contraire, les ro
 | GET | `/applications` | Liste, triée par `status` puis `sortOrder` (`?status=` pour filtrer). Chaque élément contient `company: { id, name }` |
 | POST | `/applications` | Créer (voir exemple). La carte est placée en bas de sa colonne |
 | GET | `/applications/:id` | Détail, avec l'entreprise et les notes |
-| PATCH | `/applications/:id` | Modifier (champs partiels) |
+| PATCH | `/applications/:id` | Modifier (champs partiels). Si `status` change, la carte va en bas de sa nouvelle colonne |
 | DELETE | `/applications/:id` | Supprimer (supprime aussi les notes) |
 | PATCH | `/applications/:id/move` | Déplacer dans le kanban `{ status, sortOrder }`. Les cartes de la colonne cible à partir de cette position sont décalées d'un cran |
 
