@@ -2,6 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { and, asc, desc, eq, gte, ne, sql } from 'drizzle-orm';
 import { db } from '../db/index.js';
 import { applications, companies, notes } from '../db/schema.js';
+import type { ApplicationStatus } from '../db/schema.js';
 import { getCurrentUserId } from '../lib/current-user.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { assertCompanyOwned, getOwnedApplication } from '../lib/ownership.js';
@@ -12,6 +13,18 @@ import {
   updateApplicationBody,
 } from '../schemas/application.js';
 import { idParams } from '../schemas/company.js';
+
+// Position juste après la dernière carte d'une colonne (0 si la colonne est vide)
+async function nextSortOrder(userId: number, status: ApplicationStatus) {
+  const [{ nextOrder }] = await db
+    .select({
+      nextOrder: sql<number>`coalesce(max(${applications.sortOrder}), -1) + 1`.mapWith(Number),
+    })
+    .from(applications)
+    .where(and(eq(applications.userId, userId), eq(applications.status, status)));
+
+  return nextOrder;
+}
 
 export const applicationsRoutes: FastifyPluginAsync = async (app) => {
   // GET /api/applications?status=applied
@@ -48,16 +61,11 @@ export const applicationsRoutes: FastifyPluginAsync = async (app) => {
     await assertCompanyOwned(data.companyId, userId);
 
     const status = data.status ?? 'wishlist';
-    const [{ nextOrder }] = await db
-      .select({
-        nextOrder: sql<number>`coalesce(max(${applications.sortOrder}), -1) + 1`.mapWith(Number),
-      })
-      .from(applications)
-      .where(and(eq(applications.userId, userId), eq(applications.status, status)));
+    const sortOrder = await nextSortOrder(userId, status);
 
     const [application] = await db
       .insert(applications)
-      .values({ ...data, status, userId, sortOrder: nextOrder })
+      .values({ ...data, status, userId, sortOrder })
       .returning();
 
     return reply.status(201).send(application);
@@ -85,22 +93,29 @@ export const applicationsRoutes: FastifyPluginAsync = async (app) => {
     return { ...row.application, company: row.company, notes: applicationNotes };
   });
 
-  // PATCH /api/applications/:id — pour déplacer dans le kanban, utiliser /move
+  // PATCH /api/applications/:id — pour choisir la position dans le kanban, utiliser /move.
+  // Si le statut change ici (ex. depuis la page de détail), la carte va en bas de sa nouvelle colonne.
   app.patch('/applications/:id', async (request) => {
     const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
     const data = updateApplicationBody.parse(request.body);
 
     if (Object.keys(data).length === 0) throw badRequest('Aucun champ à modifier');
+
+    const current = await getOwnedApplication(id, userId);
     if (data.companyId !== undefined) await assertCompanyOwned(data.companyId, userId);
+
+    const changes: Partial<typeof applications.$inferInsert> = { ...data };
+    if (data.status && data.status !== current.status) {
+      changes.sortOrder = await nextSortOrder(userId, data.status);
+    }
 
     const [application] = await db
       .update(applications)
-      .set(data)
-      .where(and(eq(applications.id, id), eq(applications.userId, userId)))
+      .set(changes)
+      .where(eq(applications.id, id))
       .returning();
 
-    if (!application) throw notFound('Candidature');
     return application;
   });
 

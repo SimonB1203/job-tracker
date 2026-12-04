@@ -5,6 +5,7 @@ import { Navigate, RouterProvider, createBrowserRouter } from 'react-router';
 import { ApiError } from './lib/api';
 import { ME_KEY } from './lib/auth';
 import { AppLayout } from './pages/AppLayout';
+import { ApplicationPage } from './pages/ApplicationPage';
 import { BoardPage } from './pages/BoardPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -28,7 +29,10 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <AppLayout />,
-    children: [{ index: true, element: <BoardPage /> }],
+    children: [
+      { index: true, element: <BoardPage /> },
+      { path: 'applications/:id', element: <ApplicationPage /> },
+    ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);

@@ -53,3 +53,9 @@ export interface Note {
   content: string;
   createdAt: string;
 }
+
+// Réponse de GET /api/applications/:id
+export interface ApplicationDetail extends Application {
+  company: Company;
+  notes: Note[];
+}
