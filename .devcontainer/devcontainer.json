@@ -10,9 +10,11 @@
     }
   },
 
+  // API (Fastify) et frontend (Vite)
   "forwardPorts": [3000, 5173],
 
-  "postCreateCommand": "cd api && npm install && cp -n .env.example .env",
+  // Exécuté une seule fois, à la création du Codespace
+  "postCreateCommand": "cd api && npm install && cp -n .env.example .env && cd ../web && npm install",
 
   "customizations": {
     "vscode": {
