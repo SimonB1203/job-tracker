@@ -22,7 +22,7 @@ async function assertNoteOwned(noteId: number, userId: number) {
 export const notesRoutes: FastifyPluginAsync = async (app) => {
   // GET /api/applications/:id/notes — plus récentes en premier
   app.get('/applications/:id/notes', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
     await getOwnedApplication(id, userId);
 
@@ -35,7 +35,7 @@ export const notesRoutes: FastifyPluginAsync = async (app) => {
 
   // POST /api/applications/:id/notes
   app.post('/applications/:id/notes', async (request, reply) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
     const { content } = noteBody.parse(request.body);
     await getOwnedApplication(id, userId);
@@ -46,7 +46,7 @@ export const notesRoutes: FastifyPluginAsync = async (app) => {
 
   // PATCH /api/notes/:id
   app.patch('/notes/:id', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
     const { content } = noteBody.parse(request.body);
     await assertNoteOwned(id, userId);
@@ -57,7 +57,7 @@ export const notesRoutes: FastifyPluginAsync = async (app) => {
 
   // DELETE /api/notes/:id
   app.delete('/notes/:id', async (request, reply) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
     await assertNoteOwned(id, userId);
 

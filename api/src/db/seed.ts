@@ -1,17 +1,19 @@
-// Crée l'utilisateur de développement utilisé tant que l'authentification
-// n'existe pas (voir src/lib/current-user.ts). Lancer avec : npm run db:seed
-import { eq } from 'drizzle-orm';
+// Crée (ou réinitialise) un compte de développement pour se connecter rapidement.
+// Lancer avec : npm run db:seed
 import { db } from './index.js';
 import { users } from './schema.js';
+import { hashPassword } from '../lib/auth.js';
 
 const DEV_EMAIL = 'dev@example.com';
+const DEV_PASSWORD = 'devpassword';
+
+const passwordHash = await hashPassword(DEV_PASSWORD);
 
 await db
   .insert(users)
-  .values({ email: DEV_EMAIL, passwordHash: 'not-a-real-hash', name: 'Dev' })
-  .onConflictDoNothing({ target: users.email });
+  .values({ email: DEV_EMAIL, passwordHash, name: 'Dev' })
+  .onConflictDoUpdate({ target: users.email, set: { passwordHash } });
 
-const [devUser] = await db.select().from(users).where(eq(users.email, DEV_EMAIL));
-console.log(`Utilisateur de développement : id=${devUser.id} (${devUser.email})`);
+console.log(`Compte de développement : ${DEV_EMAIL} / ${DEV_PASSWORD}`);
 
 await db.$client.end();

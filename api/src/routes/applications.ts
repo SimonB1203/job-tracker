@@ -17,7 +17,7 @@ export const applicationsRoutes: FastifyPluginAsync = async (app) => {
   // GET /api/applications?status=applied
   // Chaque candidature est renvoyée avec { company: { id, name } } pour afficher les cartes du kanban
   app.get('/applications', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { status } = listApplicationsQuery.parse(request.query);
 
     const rows = await db
@@ -41,7 +41,7 @@ export const applicationsRoutes: FastifyPluginAsync = async (app) => {
 
   // POST /api/applications — la nouvelle carte va en bas de sa colonne
   app.post('/applications', async (request, reply) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const data = createApplicationBody.parse(request.body);
 
     // Empêche de rattacher une candidature à l'entreprise d'un autre utilisateur
@@ -65,7 +65,7 @@ export const applicationsRoutes: FastifyPluginAsync = async (app) => {
 
   // GET /api/applications/:id — avec l'entreprise et les notes
   app.get('/applications/:id', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
 
     const [row] = await db
@@ -87,7 +87,7 @@ export const applicationsRoutes: FastifyPluginAsync = async (app) => {
 
   // PATCH /api/applications/:id — pour déplacer dans le kanban, utiliser /move
   app.patch('/applications/:id', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
     const data = updateApplicationBody.parse(request.body);
 
@@ -106,7 +106,7 @@ export const applicationsRoutes: FastifyPluginAsync = async (app) => {
 
   // DELETE /api/applications/:id — supprime aussi ses notes (cascade en base)
   app.delete('/applications/:id', async (request, reply) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
 
     const [deleted] = await db
@@ -123,7 +123,7 @@ export const applicationsRoutes: FastifyPluginAsync = async (app) => {
   // décalées d'un cran pour faire de la place. Tout se fait dans une transaction :
   // soit tout réussit, soit rien n'est modifié.
   app.patch('/applications/:id/move', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
     const { status, sortOrder } = moveApplicationBody.parse(request.body);
 

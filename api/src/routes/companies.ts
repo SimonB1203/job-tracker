@@ -18,7 +18,7 @@ import {
 export const companiesRoutes: FastifyPluginAsync = async (app) => {
   // GET /api/companies?search=goo
   app.get('/companies', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { search } = listCompaniesQuery.parse(request.query);
 
     return db
@@ -35,7 +35,7 @@ export const companiesRoutes: FastifyPluginAsync = async (app) => {
 
   // POST /api/companies
   app.post('/companies', async (request, reply) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const data = createCompanyBody.parse(request.body);
 
     const [company] = await db
@@ -48,7 +48,7 @@ export const companiesRoutes: FastifyPluginAsync = async (app) => {
 
   // GET /api/companies/:id
   app.get('/companies/:id', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
 
     const [company] = await db
@@ -63,7 +63,7 @@ export const companiesRoutes: FastifyPluginAsync = async (app) => {
 
   // PATCH /api/companies/:id
   app.patch('/companies/:id', async (request) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
     const data = updateCompanyBody.parse(request.body);
 
@@ -81,7 +81,7 @@ export const companiesRoutes: FastifyPluginAsync = async (app) => {
 
   // DELETE /api/companies/:id — supprime aussi ses candidatures (cascade en base)
   app.delete('/companies/:id', async (request, reply) => {
-    const userId = getCurrentUserId();
+    const userId = getCurrentUserId(request);
     const { id } = idParams.parse(request.params);
 
     const [deleted] = await db

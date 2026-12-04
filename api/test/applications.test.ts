@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.js';
-import { createOtherUserData } from './helpers.js';
+import { type Requester, createOtherUserData, signUp, withSession } from './helpers.js';
 
 let app: FastifyInstance;
+let request: Requester;
 let companyId: number;
 
 beforeAll(async () => {
@@ -16,7 +17,10 @@ afterAll(async () => {
 
 // La base est vidée avant chaque test (test/setup.ts) : on recrée une entreprise à chaque fois
 beforeEach(async () => {
-  const res = await app.inject({
+  // Chaque test commence connecté avec un compte tout neuf
+  const session = await signUp(app);
+  request = withSession(app, session.cookie);
+  const res = await request({
     method: 'POST',
     url: '/api/companies',
     payload: { name: 'Swisscom' },
@@ -25,7 +29,7 @@ beforeEach(async () => {
 });
 
 const createApplication = async (payload: Record<string, unknown>) => {
-  const res = await app.inject({
+  const res = await request({
     method: 'POST',
     url: '/api/applications',
     payload: { companyId, ...payload },
@@ -34,20 +38,20 @@ const createApplication = async (payload: Record<string, unknown>) => {
 };
 
 const move = (id: number, status: string, sortOrder: number) =>
-  app.inject({
+  request({
     method: 'PATCH',
     url: `/api/applications/${id}/move`,
     payload: { status, sortOrder },
   });
 
 const listColumn = async (status: string) => {
-  const res = await app.inject({ url: `/api/applications?status=${status}` });
+  const res = await request({ url: `/api/applications?status=${status}` });
   return res.json() as { id: number; sortOrder: number }[];
 };
 
 describe('POST /api/applications', () => {
   it('crée une candidature, par défaut dans la colonne "wishlist"', async () => {
-    const res = await app.inject({
+    const res = await request({
       method: 'POST',
       url: '/api/applications',
       payload: { companyId, position: 'Développeur Fullstack', appliedAt: '2026-12-02' },
@@ -75,7 +79,7 @@ describe('POST /api/applications', () => {
   it("refuse l'entreprise d'un autre utilisateur", async () => {
     const other = await createOtherUserData();
 
-    const res = await app.inject({
+    const res = await request({
       method: 'POST',
       url: '/api/applications',
       payload: { companyId: other.companyId, position: 'Test' },
@@ -86,12 +90,12 @@ describe('POST /api/applications', () => {
   });
 
   it('refuse un statut inconnu et une date mal formée', async () => {
-    const badStatus = await app.inject({
+    const badStatus = await request({
       method: 'POST',
       url: '/api/applications',
       payload: { companyId, position: 'Test', status: 'hired' },
     });
-    const badDate = await app.inject({
+    const badDate = await request({
       method: 'POST',
       url: '/api/applications',
       payload: { companyId, position: 'Test', appliedAt: '02.12.2026' },
@@ -108,7 +112,7 @@ describe('GET /api/applications', () => {
     const applied = await createApplication({ position: 'Envoyée', status: 'applied' });
     const wishlist = await createApplication({ position: 'À postuler' });
 
-    const res = await app.inject({ url: '/api/applications' });
+    const res = await request({ url: '/api/applications' });
     const body = res.json();
 
     expect(res.statusCode).toBe(200);
@@ -130,13 +134,13 @@ describe('GET /api/applications', () => {
 describe('GET /api/applications/:id', () => {
   it("renvoie la candidature avec son entreprise et ses notes", async () => {
     const application = await createApplication({ position: 'Développeur' });
-    await app.inject({
+    await request({
       method: 'POST',
       url: `/api/applications/${application.id}/notes`,
       payload: { content: 'Entretien RH lundi' },
     });
 
-    const res = await app.inject({ url: `/api/applications/${application.id}` });
+    const res = await request({ url: `/api/applications/${application.id}` });
 
     expect(res.statusCode).toBe(200);
     expect(res.json().company.name).toBe('Swisscom');
@@ -147,7 +151,7 @@ describe('GET /api/applications/:id', () => {
   it("renvoie 404 pour la candidature d'un autre utilisateur", async () => {
     const other = await createOtherUserData();
 
-    const res = await app.inject({ url: `/api/applications/${other.applicationId}` });
+    const res = await request({ url: `/api/applications/${other.applicationId}` });
 
     expect(res.statusCode).toBe(404);
   });
@@ -157,7 +161,7 @@ describe('PATCH /api/applications/:id', () => {
   it('peut vider un champ facultatif avec null', async () => {
     const application = await createApplication({ position: 'Dev', followUpAt: '2026-12-15' });
 
-    const res = await app.inject({
+    const res = await request({
       method: 'PATCH',
       url: `/api/applications/${application.id}`,
       payload: { followUpAt: null },
@@ -171,7 +175,7 @@ describe('PATCH /api/applications/:id', () => {
     const other = await createOtherUserData();
     const application = await createApplication({ position: 'Dev' });
 
-    const res = await app.inject({
+    const res = await request({
       method: 'PATCH',
       url: `/api/applications/${application.id}`,
       payload: { companyId: other.companyId },
@@ -219,10 +223,10 @@ describe('DELETE /api/applications/:id', () => {
   it('supprime la candidature', async () => {
     const application = await createApplication({ position: 'Dev' });
 
-    const res = await app.inject({ method: 'DELETE', url: `/api/applications/${application.id}` });
+    const res = await request({ method: 'DELETE', url: `/api/applications/${application.id}` });
 
     expect(res.statusCode).toBe(204);
-    const after = await app.inject({ url: `/api/applications/${application.id}` });
+    const after = await request({ url: `/api/applications/${application.id}` });
     expect(after.statusCode).toBe(404);
   });
 });

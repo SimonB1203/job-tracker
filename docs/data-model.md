@@ -3,6 +3,7 @@
 ## Schéma relationnel
 
 ```
+users 1 ──── * sessions
 users 1 ──── * companies 1 ──── * applications 1 ──── * notes
   │                                    ▲
   └──────────────── 1 ──── * ──────────┘
@@ -21,6 +22,17 @@ Un utilisateur possède ses entreprises et ses candidatures. Une candidature est
 | password_hash | text | non nul |
 | name | text | |
 | created_at | timestamp | non nul, défaut `now()` |
+
+### `sessions`
+
+| Colonne | Type | Contraintes |
+|---|---|---|
+| id | text | clé primaire — empreinte SHA-256 du jeton du cookie (le jeton n'est jamais stocké) |
+| user_id | integer | non nul, → `users.id`, suppression en cascade |
+| expires_at | timestamp | non nul — 30 jours, prolongé à l'usage |
+| created_at | timestamp | non nul, défaut `now()` |
+
+Index : `sessions (user_id)`.
 
 ### `companies`
 

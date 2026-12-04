@@ -34,8 +34,13 @@ Base : `/api`. Toutes les réponses sont en JSON. Sauf mention contraire, les ro
 |---|---|---|---|
 | POST | `/auth/register` | Créer un compte `{ email, password, name? }` | Non |
 | POST | `/auth/login` | Se connecter `{ email, password }` → pose le cookie | Non |
-| POST | `/auth/logout` | Se déconnecter | Oui |
+| POST | `/auth/logout` | Se déconnecter : supprime la session et le cookie | Non (sans effet si pas connecté) |
 | GET | `/auth/me` | Utilisateur connecté | Oui |
+
+- La session est un cookie `session` (`httpOnly`, `SameSite=Lax`, `Secure` en production), valable 30 jours et prolongé automatiquement quand il est utilisé.
+- Toutes les autres routes de l'API (sauf `/health`) renvoient **401 `UNAUTHORIZED`** sans session valide.
+- Mot de passe : 8 caractères minimum. L'e-mail est enregistré en minuscules.
+- Codes d'erreur : `EMAIL_TAKEN` (409) à l'inscription, `INVALID_CREDENTIALS` (401) à la connexion, avec le même message que l'e-mail existe ou non.
 
 ## Entreprises
 
