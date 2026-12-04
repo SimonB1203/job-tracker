@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { api } from './api';
 import { COMPANIES_KEY } from './companies';
 import type {
@@ -95,6 +96,7 @@ export function useCreateApplication() {
       });
     },
     onSuccess: () => {
+      toast.success('Candidature ajoutée');
       queryClient.invalidateQueries({ queryKey: APPLICATIONS_KEY });
       queryClient.invalidateQueries({ queryKey: COMPANIES_KEY });
     },
@@ -108,6 +110,7 @@ export function useUpdateApplication(id: number) {
     mutationFn: (values: ApplicationFormValues) =>
       api<Application>(`/applications/${id}`, { method: 'PATCH', body: toPayload(values) }),
     onSuccess: () => {
+      toast.success('Modifications enregistrées');
       queryClient.invalidateQueries({ queryKey: applicationKey(id) });
       queryClient.invalidateQueries({ queryKey: APPLICATIONS_KEY });
     },
@@ -120,9 +123,11 @@ export function useDeleteApplication() {
   return useMutation({
     mutationFn: (id: number) => api<void>(`/applications/${id}`, { method: 'DELETE' }),
     onSuccess: (_data, id) => {
+      toast.success('Candidature supprimée');
       queryClient.removeQueries({ queryKey: applicationKey(id) });
       queryClient.invalidateQueries({ queryKey: APPLICATIONS_KEY });
     },
+    onError: (error) => toast.error(error.message),
   });
 }
 
@@ -150,6 +155,7 @@ export function useMoveApplication() {
     },
     onError: (_error, _input, result) => {
       if (result?.previous) queryClient.setQueryData(APPLICATIONS_KEY, result.previous);
+      toast.error("Le déplacement n'a pas pu être enregistré. Réessaie.");
     },
     onSettled: (_data, _error, input) => {
       queryClient.invalidateQueries({ queryKey: APPLICATIONS_KEY });
@@ -164,7 +170,10 @@ export function useAddNote(applicationId: number) {
   return useMutation({
     mutationFn: (content: string) =>
       api<Note>(`/applications/${applicationId}/notes`, { method: 'POST', body: { content } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: applicationKey(applicationId) }),
+    onSuccess: () => {
+      toast.success('Note ajoutée');
+      queryClient.invalidateQueries({ queryKey: applicationKey(applicationId) });
+    },
   });
 }
 
@@ -174,7 +183,10 @@ export function useUpdateNote(applicationId: number) {
   return useMutation({
     mutationFn: (input: { noteId: number; content: string }) =>
       api<Note>(`/notes/${input.noteId}`, { method: 'PATCH', body: { content: input.content } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: applicationKey(applicationId) }),
+    onSuccess: () => {
+      toast.success('Note modifiée');
+      queryClient.invalidateQueries({ queryKey: applicationKey(applicationId) });
+    },
   });
 }
 
@@ -183,6 +195,10 @@ export function useDeleteNote(applicationId: number) {
 
   return useMutation({
     mutationFn: (noteId: number) => api<void>(`/notes/${noteId}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: applicationKey(applicationId) }),
+    onSuccess: () => {
+      toast.success('Note supprimée');
+      queryClient.invalidateQueries({ queryKey: applicationKey(applicationId) });
+    },
+    onError: (error) => toast.error(error.message),
   });
 }

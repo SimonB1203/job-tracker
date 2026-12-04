@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { api } from './api';
 import type { Company } from './types';
 
@@ -43,7 +44,10 @@ export function useCreateCompany() {
   return useMutation({
     mutationFn: (values: CompanyFormValues) =>
       api<Company>('/companies', { method: 'POST', body: toPayload(values) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: COMPANIES_KEY }),
+    onSuccess: () => {
+      toast.success('Entreprise ajoutée');
+      queryClient.invalidateQueries({ queryKey: COMPANIES_KEY });
+    },
   });
 }
 
@@ -54,6 +58,7 @@ export function useUpdateCompany(id: number) {
     mutationFn: (values: CompanyFormValues) =>
       api<Company>(`/companies/${id}`, { method: 'PATCH', body: toPayload(values) }),
     onSuccess: () => {
+      toast.success('Entreprise modifiée');
       queryClient.invalidateQueries({ queryKey: COMPANIES_KEY });
       // Le nom de l'entreprise apparaît sur les cartes et dans les pages de détail
       queryClient.invalidateQueries({ queryKey: ['applications'] });
@@ -68,10 +73,12 @@ export function useDeleteCompany() {
   return useMutation({
     mutationFn: (id: number) => api<void>(`/companies/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
+      toast.success('Entreprise supprimée');
       queryClient.invalidateQueries({ queryKey: COMPANIES_KEY });
       // Ses candidatures ont été supprimées en cascade
       queryClient.invalidateQueries({ queryKey: ['applications'] });
       queryClient.removeQueries({ queryKey: ['application'] });
     },
+    onError: (error) => toast.error(error.message),
   });
 }

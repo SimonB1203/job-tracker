@@ -35,9 +35,9 @@
 - [x] Relances mises en évidence (aujourd'hui / en retard)
 - [x] Recherche sur le tableau
 - [x] État vide pour un nouveau compte
-- [ ] Notifications (toasts) et squelettes de chargement
-- [ ] Kanban utilisable sur mobile
-- [ ] Titre de l'onglet par page
+- [x] Notifications (toasts) et squelettes de chargement
+- [x] Kanban utilisable sur mobile
+- [x] Titre de l'onglet par page
 
 ## Phase 4 — Mise en ligne
 - [ ] CI GitHub Actions (lint, tests)

@@ -22,6 +22,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout title="Connexion">
+      <title>Connexion · Job Tracker</title>
       <form onSubmit={handleSubmit} className="space-y-4">
         <FormError message={login.error?.message} />
         <TextField

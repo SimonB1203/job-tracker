@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { ApplicationFields } from '../components/ApplicationFields';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FollowUpBadge } from '../components/FollowUpBadge';
-import { Button, FormError, Spinner, TextAreaField } from '../components/ui';
+import { DetailSkeleton } from '../components/Skeletons';
+import { Button, FormError, TextAreaField } from '../components/ui';
 import { ApiError } from '../lib/api';
 import {
   toFormValues,
@@ -21,7 +22,7 @@ export function ApplicationPage() {
   const id = Number(useParams().id);
   const { data: application, isPending, error } = useApplication(id);
 
-  if (isPending) return <Spinner />;
+  if (isPending) return <DetailSkeleton />;
   if (error) {
     return (
       <div className="space-y-4">
@@ -33,6 +34,7 @@ export function ApplicationPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <title>{`${application.position} · Job Tracker`}</title>
       <BackLink />
       <div>
         <h1 className="text-2xl font-bold">{application.position}</h1>
@@ -102,7 +104,6 @@ function EditApplicationForm({ application }: { application: ApplicationDetail }
           Supprimer
         </Button>
         <div className="flex items-center gap-3">
-          {update.isSuccess && <span className="text-sm text-emerald-600">Enregistré ✓</span>}
           <Button type="submit" disabled={update.isPending}>
             {update.isPending ? 'Enregistrement…' : 'Enregistrer'}
           </Button>

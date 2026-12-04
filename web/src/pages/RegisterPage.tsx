@@ -30,6 +30,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout title="Créer un compte">
+      <title>Créer un compte · Job Tracker</title>
       <form onSubmit={handleSubmit} className="space-y-4">
         <FormError message={isFieldError ? undefined : register.error?.message} />
         <TextField
