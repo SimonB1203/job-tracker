@@ -40,7 +40,7 @@
 - [x] Titre de l'onglet par page
 
 ## Phase 4 — Mise en ligne
-- [ ] CI GitHub Actions (lint, tests)
+- [x] CI GitHub Actions (lint, tests)
 - [ ] Déploiement de l'API et du front
 - [ ] Tests de bout en bout (Playwright)
 - [ ] README avec lien vers la démo et captures d'écran
