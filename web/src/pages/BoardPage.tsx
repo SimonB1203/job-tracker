@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { KanbanBoard } from '../components/KanbanBoard';
 import { NewApplicationDialog } from '../components/NewApplicationDialog';
-import { Button, FormError, Spinner } from '../components/ui';
+import { BoardSkeleton } from '../components/Skeletons';
+import { Button, FormError } from '../components/ui';
 import { useApplications } from '../lib/applications';
 import { followUpOf, needsFollowUp } from '../lib/dates';
 import type { ApplicationListItem } from '../lib/types';
@@ -18,7 +19,7 @@ export function BoardPage() {
   const [search, setSearch] = useState('');
   const [onlyFollowUps, setOnlyFollowUps] = useState(false);
 
-  if (isPending) return <Spinner />;
+  if (isPending) return <BoardSkeleton />;
   if (error) return <FormError message={error.message} />;
 
   const openDialog = () => setDialogOpen(true);
@@ -28,6 +29,7 @@ export function BoardPage() {
   if (applications.length === 0) {
     return (
       <>
+        <title>Tableau · Job Tracker</title>
         <EmptyBoard onAdd={openDialog} />
         {dialog}
       </>
@@ -47,11 +49,13 @@ export function BoardPage() {
 
   return (
     <div>
+      <title>Tableau · Job Tracker</title>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Mes candidatures</h1>
           <p className="text-sm text-slate-500">
-            {plural(applications.length, 'candidature')} · Glisse les cartes d'une colonne à l'autre.
+            {plural(applications.length, 'candidature')}
+            <span className="hidden lg:inline"> · Glisse les cartes d'une colonne à l'autre.</span>
           </p>
         </div>
         <Button onClick={openDialog}>+ Nouvelle candidature</Button>

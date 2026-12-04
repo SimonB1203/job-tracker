@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { ApiError, api } from './api';
 import type { User } from './types';
 
@@ -40,7 +41,10 @@ export function useRegister() {
   return useMutation({
     mutationFn: (input: Credentials & { name?: string }) =>
       api<User>('/auth/register', { method: 'POST', body: input }),
-    onSuccess: (user) => queryClient.setQueryData(ME_KEY, user),
+    onSuccess: (user) => {
+      toast.success('Bienvenue ! Ton compte est créé.');
+      queryClient.setQueryData(ME_KEY, user);
+    },
   });
 }
 
