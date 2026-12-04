@@ -22,8 +22,8 @@
 - [x] Tests : un utilisateur ne peut pas accéder aux données d'un autre
 
 ## Phase 3 — Frontend
-- [ ] Projet React + Vite + Tailwind
-- [ ] Pages connexion / inscription
+- [x] Projet React + Vite + Tailwind
+- [x] Pages connexion / inscription
 - [ ] Liste et formulaire de candidature
 - [ ] Vue kanban avec glisser-déposer
 - [ ] Page de détail avec les notes

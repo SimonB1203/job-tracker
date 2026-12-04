@@ -37,10 +37,18 @@ Les choix sont expliqués dans [docs/architecture.md](docs/architecture.md).
 Sur la page du dépôt : *Code* → *Codespaces* → *Create codespace*. Node et PostgreSQL sont installés automatiquement (configuration dans `.devcontainer/`). Une fois le Codespace prêt :
 
 ```bash
+# Terminal 1 : API
 cd api
 npx drizzle-kit migrate
+npm run db:seed      # compte dev@example.com / devpassword
+npm run dev
+
+# Terminal 2 : frontend
+cd web
 npm run dev
 ```
+
+Ouvrir ensuite le port 5173 (onglet *Ports* du Codespace).
 
 ### Option 2 : en local
 
@@ -62,10 +70,16 @@ cd api
 cp .env.example .env
 npm install
 npx drizzle-kit migrate
+npm run db:seed
+npm run dev
+
+# Frontend (dans un autre terminal)
+cd web
+npm install
 npm run dev
 ```
 
-Le frontend sera documenté ici une fois créé.
+L'application est sur http://localhost:5173. En dev, Vite redirige les appels `/api` vers l'API (port 3000).
 
 ## Tests
 

@@ -1,0 +1,42 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Navigate, RouterProvider, createBrowserRouter } from 'react-router';
+import { ApiError } from './lib/api';
+import { ME_KEY } from './lib/auth';
+import { AppLayout } from './pages/AppLayout';
+import { BoardPage } from './pages/BoardPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import './index.css';
+
+const queryClient: QueryClient = new QueryClient({
+  // Si une requête répond 401 (session expirée), on considère l'utilisateur
+  // comme déconnecté : AppLayout le renverra vers /login.
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 401) {
+        queryClient.setQueryData(ME_KEY, null);
+      }
+    },
+  }),
+});
+
+const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+  {
+    path: '/',
+    element: <AppLayout />,
+    children: [{ index: true, element: <BoardPage /> }],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
+]);
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+);
