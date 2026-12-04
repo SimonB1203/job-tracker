@@ -1,6 +1,15 @@
-// ⚠️ TEMPORAIRE — Phase 2 : sera remplacé par l'utilisateur de la session.
-// En attendant, toutes les requêtes agissent au nom de l'utilisateur de
-// développement créé par `npm run db:seed` (le premier utilisateur, id 1).
-export function getCurrentUserId(): number {
-  return 1;
+import type { FastifyRequest } from 'fastify';
+import { unauthorized } from './errors.js';
+
+// Ajoute request.userId au type de Fastify. Il est rempli par le hook
+// d'authentification de src/app.ts à partir du cookie de session.
+declare module 'fastify' {
+  interface FastifyRequest {
+    userId: number | null;
+  }
+}
+
+export function getCurrentUserId(request: FastifyRequest): number {
+  if (request.userId === null) throw unauthorized();
+  return request.userId;
 }

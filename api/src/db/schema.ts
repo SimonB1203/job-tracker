@@ -1,5 +1,8 @@
 import { pgTable, pgEnum, serial, text, integer, date, timestamp, index } from 'drizzle-orm/pg-core';
 
+// ─── Enum ────────────────────────────────────────────────────────────────────
+
+// Statuts d'une candidature = colonnes du kanban
 export const applicationStatus = pgEnum('application_status', [
   'wishlist',  // À postuler
   'applied',   // Envoyée
@@ -8,6 +11,8 @@ export const applicationStatus = pgEnum('application_status', [
   'rejected',  // Refus
 ]);
 
+// ─── Tables ──────────────────────────────────────────────────────────────────
+
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   email: text('email').notNull().unique(),
@@ -15,6 +20,21 @@ export const users = pgTable('users', {
   name: text('name'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+// Une ligne par appareil connecté. L'id est l'empreinte SHA-256 du jeton
+// envoyé dans le cookie : le jeton lui-même n'est jamais stocké.
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('sessions_user_idx').on(table.userId)],
+);
 
 export const companies = pgTable(
   'companies',
@@ -29,6 +49,7 @@ export const companies = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (table) => [
+    // Recherche d'entreprise par nom pendant la saisie
     index('companies_user_name_idx').on(table.userId, table.name),
   ],
 );
@@ -40,6 +61,7 @@ export const applications = pgTable(
     userId: integer('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    // Supprimer une entreprise supprime ses candidatures (voir docs/data-model.md)
     companyId: integer('company_id')
       .notNull()
       .references(() => companies.id, { onDelete: 'cascade' }),
@@ -57,6 +79,7 @@ export const applications = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [
+    // Chargement du kanban : toutes les candidatures d'un utilisateur, par colonne et dans l'ordre
     index('applications_user_status_order_idx').on(table.userId, table.status, table.sortOrder),
   ],
 );
@@ -70,7 +93,10 @@ export const notes = pgTable('notes', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// ─── Types déduits du schéma ─────────────────────────────────────────────────
+
 export type User = typeof users.$inferSelect;
+export type Session = typeof sessions.$inferSelect;
 export type Company = typeof companies.$inferSelect;
 export type NewCompany = typeof companies.$inferInsert;
 export type Application = typeof applications.$inferSelect;

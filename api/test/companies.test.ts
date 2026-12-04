@@ -1,9 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.js';
-import { createOtherUserData } from './helpers.js';
+import { type Requester, createOtherUserData, signUp, withSession } from './helpers.js';
 
 let app: FastifyInstance;
+let request: Requester;
+let userId: number;
 
 beforeAll(async () => {
   app = await buildApp({ logger: false });
@@ -13,8 +15,15 @@ afterAll(async () => {
   await app.close();
 });
 
+beforeEach(async () => {
+  // Chaque test commence connecté avec un compte tout neuf
+  const session = await signUp(app);
+  userId = session.userId;
+  request = withSession(app, session.cookie);
+});
+
 const createCompany = (payload: object) =>
-  app.inject({ method: 'POST', url: '/api/companies', payload });
+  request({ method: 'POST', url: '/api/companies', payload });
 
 describe('POST /api/companies', () => {
   it('crée une entreprise', async () => {
@@ -23,7 +32,7 @@ describe('POST /api/companies', () => {
     expect(res.statusCode).toBe(201);
     expect(res.json()).toMatchObject({
       id: expect.any(Number),
-      userId: 1,
+      userId,
       name: 'Swisscom',
       location: 'Berne',
       website: null,
@@ -50,7 +59,7 @@ describe('GET /api/companies', () => {
     await createCompany({ name: 'Swisscom' });
     await createCompany({ name: 'Logitech' });
 
-    const res = await app.inject({ url: '/api/companies' });
+    const res = await request({ url: '/api/companies' });
 
     expect(res.statusCode).toBe(200);
     expect(res.json().map((c: { name: string }) => c.name)).toEqual(['Logitech', 'Swisscom']);
@@ -60,7 +69,7 @@ describe('GET /api/companies', () => {
     await createCompany({ name: 'Swisscom' });
     await createCompany({ name: 'Logitech' });
 
-    const res = await app.inject({ url: '/api/companies?search=SWISS' });
+    const res = await request({ url: '/api/companies?search=SWISS' });
 
     expect(res.json().map((c: { name: string }) => c.name)).toEqual(['Swisscom']);
   });
@@ -70,7 +79,7 @@ describe('GET /api/companies/:id', () => {
   it('renvoie le détail', async () => {
     const { id } = (await createCompany({ name: 'Swisscom' })).json();
 
-    const res = await app.inject({ url: `/api/companies/${id}` });
+    const res = await request({ url: `/api/companies/${id}` });
 
     expect(res.statusCode).toBe(200);
     expect(res.json().name).toBe('Swisscom');
@@ -79,7 +88,7 @@ describe('GET /api/companies/:id', () => {
   it("renvoie 404 pour l'entreprise d'un autre utilisateur", async () => {
     const other = await createOtherUserData();
 
-    const res = await app.inject({ url: `/api/companies/${other.companyId}` });
+    const res = await request({ url: `/api/companies/${other.companyId}` });
 
     expect(res.statusCode).toBe(404);
     expect(res.json().error.code).toBe('NOT_FOUND');
@@ -90,7 +99,7 @@ describe('PATCH /api/companies/:id', () => {
   it('modifie seulement les champs envoyés', async () => {
     const { id } = (await createCompany({ name: 'Swisscom', location: 'Berne' })).json();
 
-    const res = await app.inject({
+    const res = await request({
       method: 'PATCH',
       url: `/api/companies/${id}`,
       payload: { location: 'Zurich' },
@@ -103,7 +112,7 @@ describe('PATCH /api/companies/:id', () => {
   it('refuse une modification vide', async () => {
     const { id } = (await createCompany({ name: 'Swisscom' })).json();
 
-    const res = await app.inject({ method: 'PATCH', url: `/api/companies/${id}`, payload: {} });
+    const res = await request({ method: 'PATCH', url: `/api/companies/${id}`, payload: {} });
 
     expect(res.statusCode).toBe(400);
   });
@@ -111,7 +120,7 @@ describe('PATCH /api/companies/:id', () => {
   it("ne peut pas modifier l'entreprise d'un autre utilisateur", async () => {
     const other = await createOtherUserData();
 
-    const res = await app.inject({
+    const res = await request({
       method: 'PATCH',
       url: `/api/companies/${other.companyId}`,
       payload: { name: 'Piraté' },
@@ -125,24 +134,24 @@ describe('DELETE /api/companies/:id', () => {
   it('supprime l’entreprise et ses candidatures (cascade)', async () => {
     const { id: companyId } = (await createCompany({ name: 'Swisscom' })).json();
     const { id: applicationId } = (
-      await app.inject({
+      await request({
         method: 'POST',
         url: '/api/applications',
         payload: { companyId, position: 'Développeur' },
       })
     ).json();
 
-    const res = await app.inject({ method: 'DELETE', url: `/api/companies/${companyId}` });
+    const res = await request({ method: 'DELETE', url: `/api/companies/${companyId}` });
 
     expect(res.statusCode).toBe(204);
-    const applicationRes = await app.inject({ url: `/api/applications/${applicationId}` });
+    const applicationRes = await request({ url: `/api/applications/${applicationId}` });
     expect(applicationRes.statusCode).toBe(404);
   });
 
   it("ne peut pas supprimer l'entreprise d'un autre utilisateur", async () => {
     const other = await createOtherUserData();
 
-    const res = await app.inject({ method: 'DELETE', url: `/api/companies/${other.companyId}` });
+    const res = await request({ method: 'DELETE', url: `/api/companies/${other.companyId}` });
 
     expect(res.statusCode).toBe(404);
   });

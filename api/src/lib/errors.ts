@@ -16,3 +16,5 @@ export const notFound = (resource: string) =>
 
 export const badRequest = (message: string) =>
   new AppError(400, 'VALIDATION_ERROR', message);
+
+export const unauthorized = () => new AppError(401, 'UNAUTHORIZED', 'Non connecté');

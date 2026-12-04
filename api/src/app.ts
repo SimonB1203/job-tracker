@@ -1,7 +1,10 @@
 import Fastify from 'fastify';
+import cookie from '@fastify/cookie';
 import { ZodError } from 'zod';
-import { AppError } from './lib/errors.js';
+import { SESSION_COOKIE, sessionCookieOptions, validateSession } from './lib/auth.js';
+import { AppError, unauthorized } from './lib/errors.js';
 import { applicationsRoutes } from './routes/applications.js';
+import { authRoutes } from './routes/auth.js';
 import { companiesRoutes } from './routes/companies.js';
 import { notesRoutes } from './routes/notes.js';
 
@@ -45,11 +48,49 @@ export async function buildApp(options: { logger?: boolean } = {}) {
     });
   });
 
-  app.get('/api/health', async () => ({ status: 'ok' }));
+  // ─── Authentification ────────────────────────────────────────────────────
 
-  await app.register(companiesRoutes, { prefix: '/api' });
-  await app.register(applicationsRoutes, { prefix: '/api' });
-  await app.register(notesRoutes, { prefix: '/api' });
+  await app.register(cookie);
+  app.decorateRequest('userId', null);
+
+  // Sur chaque requête : si un cookie de session valide est présent,
+  // on note l'utilisateur dans request.userId (sinon il reste à null).
+  app.addHook('onRequest', async (request, reply) => {
+    const token = request.cookies[SESSION_COOKIE];
+    if (!token) return;
+
+    const session = await validateSession(token);
+    if (!session) {
+      reply.clearCookie(SESSION_COOKIE, { path: '/' }); // cookie expiré ou inconnu
+      return;
+    }
+
+    request.userId = session.userId;
+    if (session.renewed) {
+      reply.setCookie(SESSION_COOKIE, token, sessionCookieOptions(session.expiresAt));
+    }
+  });
+
+  // ─── Routes publiques ────────────────────────────────────────────────────
+
+  app.get('/api/health', async () => ({ status: 'ok' }));
+  await app.register(authRoutes, { prefix: '/api' });
+
+  // ─── Routes protégées ────────────────────────────────────────────────────
+  // Tout ce qui est enregistré ici exige une session : une route ajoutée plus
+  // tard est protégée par défaut, même si on oublie d'y penser.
+  await app.register(
+    async (api) => {
+      api.addHook('onRequest', async (request) => {
+        if (request.userId === null) throw unauthorized();
+      });
+
+      await api.register(companiesRoutes);
+      await api.register(applicationsRoutes);
+      await api.register(notesRoutes);
+    },
+    { prefix: '/api' },
+  );
 
   return app;
 }

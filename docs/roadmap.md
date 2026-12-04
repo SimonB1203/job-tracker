@@ -16,10 +16,10 @@
 - [x] Tests d'intégration des routes
 
 ## Phase 2 — Authentification
-- [ ] Inscription, connexion, déconnexion
-- [ ] Sessions par cookie
-- [ ] Toutes les routes filtrées par utilisateur connecté
-- [ ] Tests : un utilisateur ne peut pas accéder aux données d'un autre
+- [x] Inscription, connexion, déconnexion
+- [x] Sessions par cookie
+- [x] Toutes les routes filtrées par utilisateur connecté
+- [x] Tests : un utilisateur ne peut pas accéder aux données d'un autre
 
 ## Phase 3 — Frontend
 - [ ] Projet React + Vite + Tailwind
